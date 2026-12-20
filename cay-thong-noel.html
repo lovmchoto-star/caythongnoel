@@ -5,17 +5,31 @@
 <title>Cây thông Noel tặng em</title>
 <meta name="claude:search" content="Trang quà tặng Giáng sinh lãng mạn: cây thông Noel bằng hạt sáng và đồ trang trí 3D (hộp quà, quả châu, kẹo gậy, chuông), ảnh kỷ niệm treo trên cây đung đưa trong gió, chạm hai lần để vào thiên hà và xem ảnh, thư viện nhạc Noel, mã QR để chia sẻ.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg1:#000;--bg2:#07070d;--fg:#fff;--accent:#ffd36e}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{height:100%;margin:0;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,var(--bg2),var(--bg1) 70%);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+#tb{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:50px;height:50px;padding:0;border-radius:50%;font-size:21px;z-index:4;background:rgba(20,14,46,.7)}
+#tools{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));transform-origin:0 100%;transform:translateY(14px) scale(.9);width:min(calc(100vw - 28px),360px);box-sizing:border-box;padding:12px;border-radius:18px;background:rgba(14,10,36,.9);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);z-index:4;opacity:0;pointer-events:none;transition:opacity .2s,transform .42s cubic-bezier(.34,1.56,.64,1)}
+#tools.on{opacity:1;pointer-events:auto;transform:none}
+#tools .g{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);opacity:.85;margin:6px 2px 6px}
+#tools .g:first-child{margin-top:0}
+#tools .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#tools button{width:100%;border-radius:12px;padding:10px 4px;font-size:13px;line-height:1.25}
+#tools .vrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px}
+#tools #vol{flex:1;width:auto}
 button{background:rgba(255,255,255,.12);color:var(--fg);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:8px 13px;font-size:14px;backdrop-filter:blur(6px)}
-button:active{background:rgba(255,255,255,.28)}
+button{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s}
+button:active{background:rgba(255,255,255,.28);transform:scale(.93)}
+@keyframes pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+.ov.on>.card,.ov.on>#lcard{animation:pop .45s cubic-bezier(.34,1.56,.64,1)}
 #title{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:600;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(20px,4.4vw,32px);color:#f6e8c6;text-shadow:0 0 8px rgba(255,214,120,.38),0 0 2px rgba(255,255,255,.45);cursor:pointer;user-select:none}
-#hint{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;opacity:.6;pointer-events:none;padding:0 12px}
+#hint{position:fixed;left:0;right:0;bottom:calc(80px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;opacity:0;pointer-events:none;padding:0 14px}
+#hint.show{animation:hint 9s forwards}
+@keyframes hint{0%{opacity:0}10%,85%{opacity:.75}100%{opacity:0}}
 #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(0,0,0,.9);text-align:center;padding:24px;z-index:5}
 #start h1{font-size:26px;margin:0;color:var(--accent)}
 #start button{font-size:19px;padding:13px 28px;background:#c62840;border-color:#ff7b8f}
@@ -24,6 +38,13 @@ button:active{background:rgba(255,255,255,.28)}
 .card{background:#1c1440;border:2px solid var(--accent);border-radius:16px;padding:22px;max-width:340px;white-space:pre-line;line-height:1.6;font-size:17px}
 #wtext{outline:none}
 #vol{width:80px}
+.viewer #tb,.viewer #tools{display:none!important}
+.viewer #cap{border-color:transparent;background:transparent;pointer-events:none}
+#snd{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:38px;height:38px;padding:0;border-radius:50%;font-size:17px;z-index:4;background:rgba(20,14,46,.6)}
+#lockBtn{display:none;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:38px;height:38px;padding:0;border-radius:50%;font-size:16px;z-index:4;background:rgba(20,14,46,.5);opacity:.5}
+.viewer #snd,.viewer #lockBtn{display:block}
+#toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translate(-50%,-8px);background:rgba(20,14,46,.92);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:8px 16px;font-size:13px;z-index:9;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 #qrbox{background:#fff;padding:14px;border-radius:10px;display:inline-block}
 #vpic{padding:9px;border-radius:6px;max-width:92vw;background:linear-gradient(120deg,#b8860b,#fff6c0,#d4a017,#fff6c0,#b8860b);background-size:300% 100%;animation:shine 3s linear infinite;box-shadow:0 0 12px rgba(255,210,100,.35)}
 @keyframes shine{to{background-position:300% 0}}
@@ -46,19 +67,22 @@ button:active{background:rgba(255,255,255,.28)}
 <canvas id="c"></canvas>
 <div id="title" title="Chạm để sửa chữ"></div>
 <div id="start"><h1 id="sh"></h1><div>Chạm vào cây thông để mở món quà</div><button id="go">🎄 Bắt đầu</button></div>
+<div id="toast" role="status"></div>
+<button id="snd" aria-label="Bật hoặc tắt nhạc">🔊</button>
+<button id="lockBtn" aria-label="Nhập mã mở để chỉnh sửa">🔒</button>
+<div class="ov" id="pinModal"><div class="card" style="white-space:normal;width:min(340px,88vw);text-align:left"><b id="pinH" style="display:block;text-align:center;color:var(--accent);margin-bottom:10px"></b><input class="ef" id="pinIn" type="password" autocomplete="off" placeholder="Nhập mã mở"><textarea class="ef" id="pinOut" rows="6" readonly spellcheck="false" style="display:none;font-size:12px"></textarea><div class="el" id="pinMsg" style="min-height:18px;margin:4px 0 8px"></div><div class="erow"><button id="pinCancel">Đóng</button><button id="pinOk" style="background:#c62840;border-color:#ff7b8f">OK</button></div></div></div>
 <div id="hint">Kéo để xoay · chụm 2 ngón / lăn chuột để phóng to · Shift+kéo hoặc 2 ngón để di chuyển · chạm 2 lần để vào thiên hà, rồi chạm ảnh hoặc thư để xem</div>
-<div id="bar">
-<button id="bPhoto">📷 Chọn ảnh</button>
-<button id="bLetter">✉️ Viết thư</button>
-<button id="bEdit">✏️ Sửa chữ</button>
-<button id="bSpin">🔄 Xoay</button>
-<button id="bReplay">✨ Phát lại</button>
-<button id="bReset">↺ Đặt lại</button>
-<button id="bColor">🎨 Màu</button>
-<button id="bMusic">🎵 Nhạc</button>
-<input id="vol" type="range" min="0" max="1" step=".05" value=".5" aria-label="Âm lượng">
-<button id="bLib">🎶 Thư viện nhạc</button>
-<button id="bQR">▦ Mã QR</button>
+<button id="tb" aria-label="Công cụ" aria-expanded="false">🛠</button>
+<div id="tools">
+<div class="g">Nội dung</div>
+<div class="grid"><button id="bPhoto">📷 Chọn ảnh</button><button id="bLetter">✉️ Viết thư</button><button id="bEdit">✏️ Sửa chữ</button></div>
+<div class="g">Hiển thị</div>
+<div class="grid"><button id="bSpin">🔄 Xoay</button><button id="bReplay">✨ Phát lại</button><button id="bReset">↺ Đặt lại</button><button id="bColor">🎨 Màu</button></div>
+<div class="g">Âm nhạc</div>
+<div class="grid"><button id="bMusic">🎵 Nhạc</button><button id="bLib">🎶 Thư viện</button><button id="bQR">▦ Mã QR</button></div>
+<div class="g">Chủ trang</div>
+<div class="grid"><button id="bExport">📤 Xuất cấu hình</button><button id="bPin">🔑 Đặt mã mở</button><button id="bLock">🔒 Khoá lại</button></div>
+<div class="vrow">🔈<input id="vol" type="range" min="0" max="1" step=".05" value=".5" aria-label="Âm lượng"></div>
 </div>
 <input id="fPhoto" type="file" accept="image/*" multiple hidden>
 <input id="fMp3" type="file" accept="audio/*" hidden>
@@ -69,7 +93,7 @@ button:active{background:rgba(255,255,255,.28)}
 <div class="ov" id="edit"><div class="card" style="white-space:normal;width:min(360px,88vw);text-align:left"><b style="display:block;text-align:center;color:var(--accent);margin-bottom:10px">✏️ Chỉnh sửa văn bản</b><label class="el" for="eTitle">Tiêu đề</label><input class="ef" id="eTitle" maxlength="60"><label class="el" for="eName">Tên người nhận</label><input class="ef" id="eName" maxlength="40"><label class="el" for="eWish">Lời chúc (khi chạm ngôi sao)</label><textarea class="ef" id="eWish" rows="5"></textarea><div class="erow"><button id="bEditReset">↺ Mặc định</button><button id="bEditDone" style="background:#c62840;border-color:#ff7b8f">✓ Xong</button></div></div></div>
 <div class="ov" id="lviewer"><div id="lcard"><h3 id="lhead"></h3><div id="lbody"></div></div></div>
 <div class="ov" id="letterModal"><div class="card" style="white-space:normal;width:min(360px,88vw);text-align:left"><b style="display:block;text-align:center;color:var(--accent);margin-bottom:10px">✉️ Viết thư treo cây thông</b><label class="el" for="lTitleIn">Tiêu đề / Người gửi</label><input class="ef" id="lTitleIn" maxlength="50" placeholder="Ví dụ: Thư gửi em ❤️"><label class="el" for="lBodyIn">Nội dung bức thư</label><textarea class="ef" id="lBodyIn" rows="4" placeholder="Viết lời nhắn gửi..."></textarea><div class="erow"><button id="bAddLetter" style="background:#c62840;border-color:#ff7b8f">🎄 Treo lên cây</button></div><div class="el" style="margin-top:10px">Thư đang treo trên cây (<span id="lCnt">0</span>)</div><div id="lList"></div><div class="erow"><button id="bLetterDone">✓ Đóng</button></div></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // ===== CẤU HÌNH: sửa ở đây =====
 const CONFIG={
@@ -79,16 +103,42 @@ const CONFIG={
   message:"Giáng sinh này anh chỉ ước được ở bên em.\nCảm ơn em vì mọi khoảnh khắc đẹp nhất.\nAnh yêu em nhiều lắm! ❤️\n— Anh",
   photos:[],      // link ảnh: "anh1.jpg", "https://.../anh.jpg"
   captions:[],    // lời chúc mặc định cho từng ảnh (có thể sửa ngay trên trang)
-  tracks:[]       // nhạc riêng được phép dùng: {n:"Tên bài",u:"link.mp3"}
+  tracks:[],      // nhạc riêng được phép dùng: {n:"Tên bài",u:"link.mp3"}
+  ownerHash:"6ecf763ff6e7cef7b47e6611e1bf76fe2608a2e32a97b2d88b083ae1d8d02c82",   // mã mở của chủ trang (mặc định: 1225). Để "" nếu muốn ai cũng sửa được. Đổi mã bằng nút 🔑 trong công cụ
+  viewerSound:true,   // người xem có 1 nút bật/tắt tiếng nhỏ ở góc phải
+  messageFull:false,  // true = "message" là toàn bộ nội dung lời chúc ở ngôi sao
+  letters:null        // thư treo cây: [{t:"Tiêu đề",b:"Nội dung"}] (lấy bằng nút 📤 Xuất cấu hình)
 };
 // ================================
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ease=x=>{x=clamp(x,0,1);return 1-Math.pow(1-x,3)};
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},remove(k){try{localStorage.removeItem(k)}catch(e){}}};
+const easeB=x=>{x=clamp(x,0,1);const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function sha256(msg){
+  const rr=(v,a)=>(v>>>a)|(v<<(32-a)),b=new TextEncoder().encode(msg),l=b.length,n=((l+9+63)>>6)<<6,d=new Uint8Array(n);d.set(b);d[l]=128;
+  const dv=new DataView(d.buffer);dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l*8/4294967296));
+  const K=[],H0=[];let pc=0;
+  for(let c=2;pc<64;c++){let pr=1;for(let i=2;i*i<=c;i++)if(c%i===0){pr=0;break}
+    if(pr){K[pc]=(Math.pow(c,1/3)%1)*4294967296|0;if(pc<8)H0[pc]=(Math.pow(c,.5)%1)*4294967296|0;pc++}}
+  const H=H0.slice();
+  for(let o=0;o<n;o+=64){const w=new Array(64);for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4)|0;
+    for(let i=16;i<64;i++){const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    let a=H[0],b2=H[1],c=H[2],d2=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&b2)^(a&c)^(b2&c),t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(d2+t1)|0;d2=c;c=b2;b2=a;a=(t1+t2)|0}
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b2)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d2)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
+// có mã mở: chỉ máy đã nhập đúng mã mới sửa được và thấy công cụ (máy được nhớ lại, lần sau không hỏi nữa)
+let dbOn=false;
+const LOCKED=!!CONFIG.ownerHash;
+let OWNER=!LOCKED||(()=>{try{return localStorage.getItem("owner_ok")===CONFIG.ownerHash}catch(e){return false}})();
+document.documentElement.classList.toggle("viewer",!OWNER);
+const store={get(k){if(!OWNER)return null;try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){if(!OWNER||dbOn)return;try{localStorage.setItem(k,v)}catch(e){}},remove(k){if(!OWNER||dbOn)return;try{localStorage.removeItem(k)}catch(e){}}};
 const cv=$("c"),ctx=cv.getContext("2d");
+let QF=1,ema=16.7,lastQ=0;
 let W,H,DPR=1;
-function fit(){W=innerWidth;H=innerHeight;DPR=Math.min(3,Math.max(window.devicePixelRatio||1,1920/Math.max(W,H)));cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high"}
+function fit(){W=innerWidth;H=innerHeight;DPR=Math.min(3,Math.max(window.devicePixelRatio||1,1920/Math.max(W,H)))*QF;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high"}
 addEventListener("resize",fit);fit();
 let curTitle=store.get("cfg_title")??CONFIG.title,curName=store.get("cfg_name")??CONFIG.name;
 const tt=$("title"),sub=document.createElement("div");sub.style.cssText="font-size:.46em;letter-spacing:.22em;opacity:.75;margin-top:5px";
@@ -99,18 +149,44 @@ function applyText(){
 applyText();
 
 // ảnh
-function placeholder(i){
-  const c=document.createElement("canvas");c.width=c.height=240;const g=c.getContext("2d");
-  const hue=(i*47)%360,gr=g.createLinearGradient(0,0,240,240);
+const MAX_PHOTOS=10;
+function drawPh(i,n){const c=document.createElement("canvas");c.width=c.height=n;const g=c.getContext("2d"),hue=(i*47)%360,gr=g.createLinearGradient(0,0,n,n);
   gr.addColorStop(0,"hsl("+hue+",70%,60%)");gr.addColorStop(1,"hsl("+(hue+50)+",70%,35%)");
-  g.fillStyle=gr;g.fillRect(0,0,240,240);g.font="110px serif";g.textAlign="center";g.textBaseline="middle";
-  g.fillText(["❤️","🎁","⭐","🎄","💕","☃️"][i%6],120,125);return c.toDataURL();
+  g.fillStyle=gr;g.fillRect(0,0,n,n);g.font=(n*.46)+"px serif";g.textAlign="center";g.textBaseline="middle";
+  g.fillText(["❤️","🎁","⭐","🎄","💕","☃️"][i%6],n/2,n*.52);return c}
+function phItem(i){const it={tile:drawPh(i,256)};Object.defineProperty(it,"src",{get(){return it._s||(it._s=drawPh(i,640).toDataURL("image/jpeg",.9))}});return it}
+// mỗi ảnh = 1 "tile" vuông 256px vẽ lên cây (nhẹ) + 1 bản ≤1400px chỉ dùng khi mở xem
+let items=[],objUrls=[];
+function tileFrom(src){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.imageSmoothingQuality="high";
+  const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,m=Math.min(w,h);g.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,256,256);return c}
+function bigBlob(src){return new Promise(res=>{const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,k=Math.min(1,1400/Math.max(w,h));
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  c.toBlob(b=>res(b?URL.createObjectURL(b):null),"image/jpeg",.86)})}
+function decodeFile(f){return(window.createImageBitmap?createImageBitmap(f).catch(()=>null):Promise.resolve(null)).then(bm=>bm||new Promise((res,rej)=>{
+  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u}))}
+let toastT=0;
+function toast(m,ms=2600){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);if(ms)toastT=setTimeout(()=>t.classList.remove("on"),ms)}
+async function loadFiles(files){
+  const all=[...files].filter(f=>!f.type||/^image\//.test(f.type)),list=all.slice(0,MAX_PHOTOS);
+  if(!list.length){toast("Hãy chọn file ảnh");return}
+  toast(all.length>MAX_PHOTOS?"Chỉ dùng "+MAX_PHOTOS+" ảnh đầu tiên · đang xử lý...":"Đang xử lý ảnh...",0);
+  const out=[];let bad=0;
+  for(const f of list){
+    try{const src=await decodeFile(f),tile=tileFrom(src),url=await bigBlob(src);if(src.close)src.close();if(url)out.push({tile,src:url});else bad++}catch(e){bad++}
+    await new Promise(r=>setTimeout(r,0));
+  }
+  if(!out.length){toast("Không đọc được ảnh, hãy thử ảnh JPG hoặc PNG");return}
+  objUrls.forEach(u=>URL.revokeObjectURL(u));objUrls=out.map(o=>o.src);items=out;uploadPhotos(out);
+  for(let i=0;i<MAX_PHOTOS;i++)try{localStorage.removeItem("cap"+i)}catch(e){}
+  t0=performance.now();started=true;
+  toast(bad?"Đã tải "+out.length+" ảnh, bỏ qua "+bad+" ảnh lỗi":"Đã tải "+out.length+" ảnh ✓",2400);
 }
-let items=[];
-function loadPhotos(srcs){items=srcs.map(s=>{const im=new Image();im.src=s;return{img:im,src:s}})}
-loadPhotos(CONFIG.photos.length?CONFIG.photos:Array.from({length:14},(_,i)=>placeholder(i)));
+function loadUrls(urls){
+  Promise.all(urls.slice(0,MAX_PHOTOS).map(u=>new Promise(res=>{const im=new Image();im.onload=()=>res({tile:tileFrom(im),src:u});im.onerror=()=>res(null);im.src=u}))).then(r=>{r=r.filter(Boolean);if(r.length)items=r})}
+if(CONFIG.photos.length){loadUrls(CONFIG.photos)}else{items=Array.from({length:MAX_PHOTOS},(_,i)=>phItem(i))}
 const DEFCAP=["Khoảnh khắc đáng nhớ ❤️","Anh yêu em nhiều lắm","Giáng sinh ấm áp bên em","Mãi bên nhau nhé","Điều ngọt ngào nhất của anh"];
-const capOf=i=>store.get("cap"+i)||CONFIG.captions[i]||DEFCAP[i%DEFCAP.length];
+const capsArr=[];
+const capOf=i=>(dbOn?null:store.get("cap"+i))||capsArr[i]||CONFIG.captions[i]||DEFCAP[i%DEFCAP.length];
 
 // bảng màu thống nhất, tự luân phiên (nền giữ nguyên)
 const THEMES=[
@@ -134,14 +210,16 @@ $("bColor").onclick=()=>{setTheme((ti+1)%THEMES.length);nextAt=performance.now()
 
 // trạng thái
 let rot=0,spin=true,t0=null,started=false,hits=[],starHit=null;
+let zoomT=1,panxT=0,panyT=0,tiltT=.12,vz=0,vpx=0,vpy=0,vtl=0,vg=0,spinS=0,lastTs=0;
 let zoom=1,panx=0,pany=0,tilt=.12,vel=0,velY=0,dragging=false,moved=false,gal=0,galT=0,tapT=0,lastTap=0,lastTapP={x:0,y:0};
+const HV=.65; // độ mạnh hiệu ứng di chuột / di ngón tay (1 = gốc, .65 = giảm 35%)
 let mx=0,my=0,swx=0,swy=0,mvx=0,mvy=0,ptrX=-9999,ptrY=-9999,hoverE=0;
 const dust=Array.from({length:320},()=>({x:Math.random(),y:Math.random(),r:.5+Math.pow(Math.random(),3)*1.8,ph:Math.random()*6.28,vx:(Math.random()-.5)*.00006,vy:(Math.random()-.5)*.00006,z:Math.random()}));
 const lights=Array.from({length:100},(_,i)=>({u:i/100,ph:Math.random()*6.28,c:i%4}));
 const rnd=Math.random;
 // hạt sáng: thân cây + thân gốc + hạt đom đóm tạo ngôi sao
 const P=Array.from({length:1100},(_,i)=>{const tr=i>=1040;const u=tr?1+rnd()*.07:.02+.98*Math.pow(rnd(),.8);const tier=(u*5)%1;
-  return{tr,u,a:rnd()*6.283,k:tr?rnd():Math.sqrt(rnd())*(.72+.28*tier),h:rnd(),ph:rnd()*6.28,s:.9+rnd()*2.1,gr:Math.pow(rnd(),.6),gp:Math.acos(2*rnd()-1),gt:rnd()*6.283,d:rnd()}});
+  return{tr,u,a:rnd()*6.283,k:tr?rnd():Math.sqrt(rnd())*(.72+.28*tier),h:rnd(),ph:rnd()*6.28,s:.9+rnd()*2.1,gr:Math.pow(rnd(),.5),gp:Math.acos(2*rnd()-1),gt:rnd()*6.283,d:rnd()}});
 // các hạt đom đóm lấp lánh tạo thành ngôi sao trên đỉnh cây
 const STARS=(function(){const th=.4,Vs=[],arr=[];for(let i=0;i<10;i++){const rr=i%2?.45:1,a=-Math.PI/2+i*Math.PI/5;Vs.push([Math.cos(a)*rr,Math.sin(a)*rr])}
 for(let k=0;k<180;k++){const i=k%10,sg=rnd()<.5?1:-1;let a=rnd(),b=rnd();if(a+b>1){a=1-a;b=1-b}
@@ -149,14 +227,14 @@ const v1=Vs[i],v2=Vs[(i+1)%10];
 arr.push({lx:a*v1[0]+b*v2[0],ly:a*v1[1]+b*v2[1],lz:sg*th*(1-a-b),ph:rnd()*6.28,ph2:rnd()*6.28,s:.65+rnd()*1.05,h:rnd()})}return arr})();
 // đồ trang trí 3D: 24 hộp quà quây quanh gốc cây + 256 đồ trang trí theo 5 tầng tán cây
 const MN=256,M=Array.from({length:MN},(_,i)=>{const r=i%12,type=r===0||r===4||r===8?1:r===2?2:r===6?3:r===10?4:5,u=.12+.82*Math.sqrt((i+.5)/MN),tier=(u*5)%1;
-  return{type,u,a:i*2.3999632+(rnd()-.5)*.18,k:.76+.24*tier,c:i%3,ph:rnd()*6.28,s:6.5+((i*1.7)%3.8),w:.4+rnd()*.7,gr:.15+.85*Math.pow(rnd(),.6),gp:Math.acos(2*rnd()-1),gt:rnd()*6.283,d:rnd()}})
-  .concat(Array.from({length:24},(_,i)=>({type:0,u:.97+(i%3)*.03,a:i*6.283/24+(rnd()-.5)*.15,k:.38+.68*((i*.618)%1),c:i%3,ph:rnd()*6.28,s:8.5+(i%4)*1.3,w:.3+rnd()*.4,gr:.2+.8*Math.pow(rnd(),.6),gp:Math.acos(2*rnd()-1),gt:rnd()*6.283,d:rnd()})));
-let lHits=[],letters=(()=>{try{const s=store.get("cfg_letters");if(s)return JSON.parse(s)}catch(e){}return[{t:"Điều ước Giáng sinh 🎄",b:"Chúc em một mùa Giáng sinh an lành, ấm áp và luôn mỉm cười thật tươi nhé! ❤️"},{t:"Nhắn gửi yêu thương ✉️",b:"Cảm ơn vì đã luôn ở bên cạnh và làm thế giới này trở nên rực rỡ hơn."}]})();
-const saveLetters=()=>store.set("cfg_letters",JSON.stringify(letters));
+  return{type,u,a:i*2.3999632+(rnd()-.5)*.18,k:.76+.24*tier,c:i%3,ph:rnd()*6.28,s:6.5+((i*1.7)%3.8),w:.4+rnd()*.7,gr:.15+.85*Math.pow(rnd(),.5),gp:Math.acos(2*rnd()-1),gt:rnd()*6.283,d:rnd()}})
+  .concat(Array.from({length:24},(_,i)=>({type:0,u:.97+(i%3)*.03,a:i*6.283/24+(rnd()-.5)*.15,k:.38+.68*((i*.618)%1),c:i%3,ph:rnd()*6.28,s:8.5+(i%4)*1.3,w:.3+rnd()*.4,gr:.2+.8*Math.pow(rnd(),.5),gp:Math.acos(2*rnd()-1),gt:rnd()*6.283,d:rnd()})));
+let lHits=[],letters=(()=>{try{const s=store.get("cfg_letters");if(s)return JSON.parse(s)}catch(e){}return CONFIG.letters||[{t:"Điều ước Giáng sinh 🎄",b:"Chúc em một mùa Giáng sinh an lành, ấm áp và luôn mỉm cười thật tươi nhé! ❤️"},{t:"Nhắn gửi yêu thương ✉️",b:"Cảm ơn vì đã luôn ở bên cạnh và làm thế giới này trở nên rực rỡ hơn."}]})();
+const saveLetters=()=>{store.set("cfg_letters",JSON.stringify(letters));queueSave()};
 
 // camera 3D
 const V={cx:0,gcy:0,ca:1,sa:0,D:1000,Rn:200};
-function proj(X,Y,Z){const Y2=Y*V.ca+Z*V.sa,Z2=-Y*V.sa+Z*V.ca,pf=V.D/(V.D-Z2);return{x:V.cx+X*pf,y:V.gcy+Y2*pf,z:Z2,pf}}
+function proj(X,Y,Z){X*=V.sc||1;Y*=V.sc||1;Z*=V.sc||1;const Y2=Y*V.ca+Z*V.sa,Z2=-Y*V.sa+Z*V.ca,pf=V.D/(V.D-Z2);return{x:V.cx+X*pf,y:V.gcy+Y2*pf,z:Z2,pf}}
 function pos(u,turns,a0,R,TH){const a=a0+u*turns*6.283+rot,r=R*u;const o=proj(Math.cos(a)*r,u*TH-TH*.5,Math.sin(a)*r);o.z=clamp(o.z/V.Rn,-1,1);o.u=u;return o}
 const wind=ts=>.5*Math.sin(ts/2300)+.35*Math.sin(ts/870+1)+.15*Math.sin(ts/410);
 const rgb=(c,k=1,add=0)=>"rgb("+[0,1,2].map(i=>Math.min(255,Math.round(c[i]*k+add))).join(",")+")";
@@ -267,7 +345,7 @@ function drawPhoto(d,ts,w,galE){
   const gr=ctx.createLinearGradient(-half,-half,half,half),sh=clamp((ts/1200+d.i*.2)%1,.02,.97);
   gr.addColorStop(0,"#a67608");gr.addColorStop(Math.max(0,sh-.1),"#d4a017");gr.addColorStop(sh,"#fffbe0");gr.addColorStop(Math.min(1,sh+.1),"#d4a017");gr.addColorStop(1,"#b8860b");
   ctx.fillStyle=gr;ctx.fillRect(-half,-half,half*2,half*2);ctx.fillStyle="#7a0f1c";ctx.fillRect(-sz/2-bw*.35,-sz/2-bw*.35,sz+bw*.7,sz+bw*.7);
-  try{const im=d.it.img,iw=im.naturalWidth||1,ih=im.naturalHeight||1,mn=Math.min(iw,ih);ctx.drawImage(im,(iw-mn)/2,(ih-mn)/2,mn,mn,-sz/2,-sz/2,sz,sz)}catch(e){ctx.fillStyle="#f9a";ctx.fillRect(-sz/2,-sz/2,sz,sz)}
+  try{ctx.drawImage(d.it.tile,0,0,256,256,-sz/2,-sz/2,sz,sz)}catch(e){ctx.fillStyle="#f9a";ctx.fillRect(-sz/2,-sz/2,sz,sz)}
   const gl=ctx.createLinearGradient(-sz/2,-sz/2,sz/2,sz/2),gsh=clamp((ts/1800+d.i*.35)%1.4-.2,.01,.99);
   gl.addColorStop(0,"rgba(255,255,255,0)");gl.addColorStop(Math.max(0,gsh-.12),"rgba(255,255,255,0)");gl.addColorStop(gsh,"rgba(255,255,255,.28)");gl.addColorStop(Math.min(1,gsh+.12),"rgba(255,255,255,0)");gl.addColorStop(1,"rgba(255,255,255,0)");
   ctx.fillStyle=gl;ctx.fillRect(-sz/2,-sz/2,sz,sz);
@@ -298,8 +376,12 @@ function drawLetter(d,ts,w){
 
 function frame(ts){
   if(!t0)t0=ts;const p=started?(ts-t0)/5000:0;
-  if(spin&&!dragging)rot+=.006;rot+=vel;vel*=.94;
-  tilt=clamp(tilt+velY,galT?-1.45:-.35,galT?1.45:.75);velY*=.94;
+  const raw=lastTs?ts-lastTs:16.7,dt=Math.min(2.5,raw/16.67);lastTs=ts;ema=ema*.96+Math.min(raw,100)*.04;
+  if(started&&ema>27&&QF>.55&&ts-lastQ>2500){QF=Math.max(.55,QF-.12);lastQ=ts;fit()}
+  spinS+=((spin&&!dragging?.006:0)-spinS)*Math.min(1,.05*dt);rot+=(spinS+vel)*dt;vel*=Math.pow(.94,dt);
+  tiltT=clamp(tiltT+velY*dt,galT?-1.45:-.35,galT?1.45:.75);velY*=Math.pow(.94,dt);
+  const spr=(x,t,v,k,d)=>{v=(v+(t-x)*k*dt)*Math.pow(d,dt);return[x+v*dt,v]};
+  [zoom,vz]=spr(zoom,zoomT,vz,.12,.66);[panx,vpx]=spr(panx,panxT,vpx,.12,.66);[pany,vpy]=spr(pany,panyT,vpy,.12,.66);[tilt,vtl]=spr(tilt,tiltT,vtl,.12,.68);
   ctx.clearRect(0,0,W,H);
   const cx=W/2,TH=Math.min(H*.58,W*1.25),top=H*.17,R=Math.min(W*.42,TH*.42);
   ctx.fillStyle="#fff";ctx.strokeStyle="#fff";ctx.lineWidth=1;
@@ -311,16 +393,16 @@ function frame(ts){
   if(started){
     ctx.save();ctx.translate(W/2+panx,H/2+pany);ctx.scale(zoom,zoom);ctx.translate(-W/2,-H/2);
     const g=ease(p*1.5)*1.15;
-    stepPal(ts);gal+=(galT-gal)*.04;const galE=gal*gal*(3-2*gal);
+    stepPal(ts);gal+=(galT-gal)*(1-Math.pow(.96,dt));const g1=clamp(gal,0,1),galE=g1*g1*(3-2*g1),over=0;
     swx+=(mx-swx)*.08;swy+=(my-swy)*.08;mvx*=.9;mvy*=.9;hoverE*=.95;
-    const pwx=(ptrX-W/2-panx)/zoom+W/2,pwy=(ptrY-H/2-pany)/zoom+H/2,w=wind(ts)+swx*.45+mvx*1.4;
+    const pwx=(ptrX-W/2-panx)/zoom+W/2,pwy=(ptrY-H/2-pany)/zoom+H/2,w=wind(ts)+(swx*.45+mvx*1.4)*HV;
     const sway=(o,k=1)=>{
-      o.x+=(swx*5+mvx*14)*k*o.pf;o.y+=(swy*4+mvy*14)*k*o.pf;
+      o.x+=(swx*5+mvx*14)*HV*k*o.pf;o.y+=(swy*4+mvy*14)*HV*k*o.pf;
       if(hoverE>.01){const dx=o.x-pwx,dy=o.y-pwy,dd=Math.hypot(dx,dy);
-        if(dd<130&&dd>.1){const f=(1-dd/130)*hoverE*10*k;o.x+=dx/dd*f;o.y+=dy/dd*f}}
+        if(dd<130&&dd>.1){const f=(1-dd/130)*hoverE*10*HV*k;o.x+=dx/dd*f;o.y+=dy/dd*f}}
     };
-    const Rs=Math.min(W*.46,TH*.5),gcy=top+TH*.5,ax=tilt*1.1,SK=clamp(Math.min(W,H)/700,.8,1.6),kW=Math.min(W,520)/420;
-    V.cx=cx;V.gcy=gcy;V.ca=Math.cos(ax);V.sa=Math.sin(ax);V.D=TH*2.6;V.Rn=Math.max(R,Rs)*.9;
+    const Rs=Math.min(W*.58,TH*.64),gcy=top+TH*.5,ax=tilt*1.1,SK=clamp(Math.min(W,H)/700,.8,1.6),kW=Math.min(W,520)/420;
+    V.sc=1+over*.35;V.cx=cx;V.gcy=gcy;V.ca=Math.cos(ax);V.sa=Math.sin(ax);V.D=TH*2.6;V.Rn=Math.max(R,Rs)*.9;
     const sr=Math.min(W,520)*.085*ease(p*3);
     const fm=d=>{const m=clamp(galE*1.6-d*.6,0,1);return m*m*(3-2*m)};
     const blend=(X,Y,Z,gr,gp,gt,me)=>{if(me<=0)return[X,Y,Z];const rad=Rs*gr,th=gt+gr*3.5+rot*(1.3-gr*.9);
@@ -353,29 +435,29 @@ function frame(ts){
     const draw=[];
     lights.forEach(l=>{if(p>l.u*.9)draw.push({t:"l",o:pos(l.u,5,0,R,TH),l})});
     M.forEach(m=>{
-      const sv=ease(p*2.2-m.u*1.4);if(sv<=0)return;const me=fm(m.d),a=m.a+rot,r=R*m.u*m.k;
+      const sv=easeB(p*2.2-m.u*1.4);if(sv<=0)return;const me=fm(m.d),a=m.a+rot,r=R*m.u*m.k;
       const b=blend(Math.cos(a)*r+w*m.u*m.u*5*(1-me),m.u*TH-TH*.5,Math.sin(a)*r,m.gr,m.gp,m.gt,me);
-      const o=proj(b[0],b[1],b[2]);o.z=clamp(o.z/V.Rn,-1,1);o.x+=(w*2.5+Math.sin(ts/700+m.ph)*1.2)*(1-me)*o.pf;sway(o,.6+.5*m.w);
+      const o=proj(b[0],b[1],b[2]);o.z=clamp(o.z/V.Rn,-1,1);o.x+=(w*2.5+Math.sin(ts/700+m.ph)*1.2)*(1-me)*o.pf;sway(o,.6+.5*m.w);o.y+=Math.sin(ts/520+m.ph*2)*1.4*o.pf*(1-me*.5);
       draw.push({t:"m",o,m,sv,me});
     });
     const nI=items.length,gSz=clamp(38-nI*.4,22,34);
     items.forEach((it,i)=>{
-      const u=.16+.78*(i+.5)/nI,sv=ease(p*2.2-u*1.4);if(sv<=0)return;
+      const u=.16+.78*(i+.5)/nI,sv=easeB(p*2.2-u*1.4);if(sv<=0)return;
       const dd=(i*.37)%1,me=fm(dd),a=u*2.4*6.283+rot,r=R*u*(.42+.22*((i*.618)%1));
       const gr=nI>16?(.44+.2*(i%2)):.55,gp=Math.acos(1-2*(i+.5)/nI),th=i*2.3999632+rot;
       const tx=Math.cos(a)*r+w*u*u*5*(1-me),ty=u*TH-TH*.5,tz=Math.sin(a)*r,rad=Rs*gr;
       const gx=rad*Math.sin(gp)*Math.cos(th),gy=rad*Math.cos(gp),gz=rad*Math.sin(gp)*Math.sin(th);
-      const o=proj(tx+(gx-tx)*me,ty+(gy-ty)*me,tz+(gz-tz)*me);o.z=clamp(o.z/V.Rn,-1,1);o.u=u;sway(o,.85);
+      const o=proj(tx+(gx-tx)*me,ty+(gy-ty)*me,tz+(gz-tz)*me);o.z=clamp(o.z/V.Rn,-1,1);o.u=u;sway(o,.85);o.y+=Math.sin(ts/560+i*1.9)*1.3*o.pf*(1-me*.5);
       draw.push({t:"p",o,it,sv,i,me,kW,sz:((13+u*8)*(1-me)+gSz*me)*sv*kW*o.pf});
     });
     const nL=letters.length;
     letters.forEach((lt,i)=>{
-      const u=.22+.68*(i+.5)/Math.max(1,nL),sv=ease(p*2.2-u*1.4);if(sv<=0)return;
+      const u=.22+.68*(i+.5)/Math.max(1,nL),sv=easeB(p*2.2-u*1.4);if(sv<=0)return;
       const dd=(i*.43+.19)%1,me=fm(dd),a=u*2.4*6.283+1.4+rot,r=R*u*(.48+.2*((i*.618)%1));
       const gr=.36,gp=Math.acos(1-2*(i+.5)/Math.max(1,nL)),th=i*2.3999632+1.2+rot;
       const tx=Math.cos(a)*r+w*u*u*5*(1-me),ty=u*TH-TH*.5,tz=Math.sin(a)*r,rad=Rs*gr;
       const gx=rad*Math.sin(gp)*Math.cos(th),gy=rad*Math.cos(gp),gz=rad*Math.sin(gp)*Math.sin(th);
-      const o=proj(tx+(gx-tx)*me,ty+(gy-ty)*me,tz+(gz-tz)*me);o.z=clamp(o.z/V.Rn,-1,1);o.u=u;sway(o,.9);
+      const o=proj(tx+(gx-tx)*me,ty+(gy-ty)*me,tz+(gz-tz)*me);o.z=clamp(o.z/V.Rn,-1,1);o.u=u;sway(o,.9);o.y+=Math.sin(ts/600+i*2.3)*1.3*o.pf*(1-me*.5);
       draw.push({t:"lt",o,lt,sv,i,me,kW,sz:((11+u*5)*(1-me)+24*me)*sv*kW*o.pf});
     });
     draw.sort((a,b)=>a.o.z-b.o.z);
@@ -428,8 +510,8 @@ function point(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y
 const ptr=new Map();let lastD=1,lastC={x:0,y:0};
 const cen=()=>{const a=[...ptr.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}};
 const dist=()=>{const a=[...ptr.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
-function zoomAt(f,x,y){const nz=clamp(zoom*f,.35,5),wx=(x-W/2-panx)/zoom,wy=(y-H/2-pany)/zoom;zoom=nz;panx=x-W/2-wx*nz;pany=y-H/2-wy*nz}
-function reset(){zoom=1;panx=0;pany=0;tilt=.12;vel=0;velY=0}
+function zoomAt(f,x,y){const nz=clamp(zoomT*f,.35,5),wx=(x-W/2-panxT)/zoomT,wy=(y-H/2-panyT)/zoomT;zoomT=nz;panxT=x-W/2-wx*nz;panyT=y-H/2-wy*nz}
+function reset(){zoomT=1;panxT=0;panyT=0;tiltT=.12;vel=0;velY=0}
 cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});moved=false;dragging=true;vel=0;velY=0;if(ptr.size==2){lastD=dist();lastC=cen()}});
 cv.addEventListener("pointermove",e=>{
   const pt=point(e),nx=(pt.x/W-.5)*2,ny=(pt.y/H-.5)*2;
@@ -438,14 +520,14 @@ cv.addEventListener("pointermove",e=>{
   const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(ptr.size==1){
     if(Math.hypot(p.x-p.sx,p.y-p.sy)>6)moved=true;
-    if(e.shiftKey||e.buttons==2){panx+=dx;pany+=dy}
+    if(e.shiftKey||e.buttons==2){panxT+=dx;panyT+=dy}
     else{
       const sy=galT?.007:.004;
       rot+=dx*.008;vel=dx*.003;
-      tilt=clamp(tilt+dy*sy,galT?-1.45:-.35,galT?1.45:.75);velY=dy*(galT?.003:.0015);
+      tiltT=clamp(tiltT+dy*sy,galT?-1.45:-.35,galT?1.45:.75);velY=dy*(galT?.003:.0015);
     }
   }else if(ptr.size==2){
-    moved=true;const d=dist(),c=cen();zoomAt(d/lastD,c.x,c.y);panx+=c.x-lastC.x;pany+=c.y-lastC.y;lastD=d;lastC=c;
+    moved=true;const d=dist(),c=cen();zoomAt(d/lastD,c.x,c.y);panxT+=c.x-lastC.x;panyT+=c.y-lastC.y;lastD=d;lastC=c;
   }
 });
 function up(e){ptr.delete(e.pointerId);dragging=ptr.size>0;if(ptr.size==2){lastD=dist();lastC=cen()}}
@@ -463,27 +545,28 @@ cv.addEventListener("click",e=>{
   lastTap=now;lastTapP=q1;clearTimeout(tapT);tapT=setTimeout(()=>{tapT=0;tap(q1)},300);
 });
 let wishText=store.get("wish");
-const getWish=()=>wishText!==null?wishText:((curName?"💌 Gửi "+curName+"\n\n":"")+CONFIG.message);
+const getWish=()=>wishText!==null?wishText:(CONFIG.messageFull?CONFIG.message:((curName?"💌 Gửi "+curName+"\n\n":"")+CONFIG.message));
 function tap(q0){
   const q={x:(q0.x-W/2-panx)/zoom+W/2,y:(q0.y-H/2-pany)/zoom+H/2};
   if(starHit&&Math.hypot(q.x-starHit.x,q.y-starHit.y)<starHit.r){$("wtext").textContent=getWish();$("wish").classList.add("on");return}
   for(let i=lHits.length-1;i>=0;i--){const h=lHits[i];if(Math.hypot(q.x-h.x,q.y-h.y)<h.r){openLetter(h);return}}
   for(let i=hits.length-1;i>=0;i--){const h=hits[i];if(Math.hypot(q.x-h.x,q.y-h.y)<h.r){openPhoto(h);return}}
 }
-$("wtext").addEventListener("input",()=>{wishText=$("wtext").innerText;store.set("wish",wishText)});
+$("wtext").addEventListener("input",()=>{wishText=$("wtext").innerText;store.set("wish",wishText);queueSave()});
 function openEdit(){
   $("eTitle").value=curTitle;$("eName").value=curName;$("eWish").value=getWish();
   $("edit").classList.add("on");
 }
 $("bEdit").onclick=openEdit;
-$("title").onclick=openEdit;
-$("eTitle").oninput=e=>{curTitle=e.target.value;store.set("cfg_title",curTitle);applyText()};
-$("eName").oninput=e=>{curName=e.target.value;store.set("cfg_name",curName);applyText()};
-$("eWish").oninput=e=>{wishText=e.target.value;store.set("wish",wishText)};
+$("title").onclick=()=>{if(OWNER)openEdit()};
+$("wtext").setAttribute("contenteditable",OWNER?"true":"false");
+$("eTitle").oninput=e=>{curTitle=e.target.value;store.set("cfg_title",curTitle);applyText();queueSave()};
+$("eName").oninput=e=>{curName=e.target.value;store.set("cfg_name",curName);applyText();queueSave()};
+$("eWish").oninput=e=>{wishText=e.target.value;store.set("wish",wishText);queueSave()};
 $("bEditDone").onclick=()=>$("edit").classList.remove("on");
 $("bEditReset").onclick=()=>{
   store.remove("cfg_title");store.remove("cfg_name");store.remove("wish");
-  curTitle=CONFIG.title;curName=CONFIG.name;wishText=null;applyText();
+  curTitle=CONFIG.title;curName=CONFIG.name;wishText=null;applyText();queueSave();
   $("eTitle").value=curTitle;$("eName").value=curName;$("eWish").value=getWish();
 };
 
@@ -505,7 +588,8 @@ function closePhoto(){if(vBusy)return;vBusy=true;const pic=$("vpic");
   pic.style.transition="transform .5s ease-in,opacity .45s";pic.style.transform=vOpen||"scale(.1)";pic.style.opacity="0";
   setTimeout(()=>{$("viewer").classList.remove("on");vBusy=false},500)}
 $("viewer").addEventListener("click",e=>{if(!$("vpic").contains(e.target))closePhoto()});
-$("cap").addEventListener("input",e=>store.set("cap"+capI,e.target.value));
+$("cap").addEventListener("input",e=>{store.set("cap"+capI,e.target.value);capsArr[capI]=e.target.value;queueSave()});
+$("cap").readOnly=!OWNER;if(!OWNER)$("cap").placeholder="";
 let lvOpen=null,lvBusy=false;
 function openLetter(h){
   const card=$("lcard"),lt=letters[h.i];if(!lt)return;
@@ -536,10 +620,10 @@ $("bAddLetter").onclick=()=>{
   if(!b)return;letters.push({t,b});saveLetters();$("lTitleIn").value="";$("lBodyIn").value="";renderLetters();
 };
 $("bLetterDone").onclick=()=>$("letterModal").classList.remove("on");
-["wish","qr","lib","edit","letterModal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)$(id).classList.remove("on")}));
+["wish","qr","lib","edit","letterModal","pinModal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)$(id).classList.remove("on")}));
 
 $("bPhoto").onclick=()=>$("fPhoto").click();
-$("fPhoto").onchange=e=>{const fs=[...e.target.files];if(!fs.length)return;loadPhotos(fs.map(f=>URL.createObjectURL(f)));t0=performance.now();started=true};
+$("fPhoto").onchange=e=>{const fs=e.target.files;if(fs&&fs.length)loadFiles(fs);e.target.value=""};
 
 // ===== thư viện nhạc (giai điệu cổ thuộc phạm vi công cộng, tạo bằng WebAudio) =====
 const NF={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -551,29 +635,45 @@ const LIB=[
  {n:"Silent Night",bpm:105,notes:parse("G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:3")},
  {n:"Deck the Halls",bpm:150,notes:parse("G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2 r:2")}
 ].concat(CONFIG.tracks.map(t=>({n:t.n,u:t.u})));
-let ac,master,musicOn=false,timer,tg=null,audioEl=null,curI=0;
-function initAC(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=+$("vol").value;master.connect(ac.destination)}}
-function stopAll(){clearTimeout(timer);if(tg){try{tg.disconnect()}catch(e){}tg=null}if(audioEl){audioEl.pause();audioEl=null}}
-function loopSynth(t){
-  tg=ac.createGain();tg.connect(master);const b=60/t.bpm;let at=ac.currentTime+.05;
-  t.notes.forEach(n=>{if(n[0]){
-    const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),d=n[1]*b;
-    o.type="triangle";o2.type="sine";o.frequency.value=n[0];o2.frequency.value=n[0]*2;
-    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.3,at+.02);g.gain.exponentialRampToValueAtTime(.001,at+d*1.5);
-    o.connect(g);o2.connect(g);g.connect(tg);o.start(at);o2.start(at);o.stop(at+d*1.6);o2.stop(at+d*1.6)}
-    at+=n[1]*b});
-  timer=setTimeout(()=>loopSynth(t),Math.max(200,(at-ac.currentTime+.6)*1000));
+// Phát nhạc bằng thẻ <audio> (không dùng WebAudio trực tiếp) để điện thoại vẫn nghe được,
+// kể cả khi iPhone bật chế độ im lặng. Bản nhạc tổng hợp được dựng sẵn thành file WAV.
+let musicOn=false,curI=0;
+const AU=new Audio();AU.loop=true;AU.preload="auto";AU.setAttribute("playsinline","");AU.volume=+$("vol").value;
+function renderWav(t){
+  const SR=22050,b=60/t.bpm,TP=6.283185307;
+  let beats=0;t.notes.forEach(n=>beats+=n[1]);
+  const len=Math.ceil((beats*b+.7)*SR),buf=new Float32Array(len);let at=0;
+  const tri=x=>{const u=x/TP;return 2*Math.abs(2*(u-Math.floor(u+.5)))-1};
+  t.notes.forEach(n=>{const d=n[1]*b;
+    if(n[0]){const s0=Math.floor(at*SR),cnt=Math.min(Math.floor(d*1.6*SR),len-s0),w=TP*n[0]/SR;
+      for(let i=0;i<cnt;i++){const tt=i/SR,e=Math.exp(-3.8*tt/d)*Math.min(1,tt/.015);
+        buf[s0+i]+=(tri(w*i)+.35*Math.sin(w*2*i))*e*.3}}
+    at+=d});
+  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(buf[i]));const g=pk>0?.8/pk:1;
+  const ab=new ArrayBuffer(44+len*2),v=new DataView(ab);
+  const ws=(o,str)=>{for(let i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i))};
+  ws(0,"RIFF");v.setUint32(4,36+len*2,true);ws(8,"WAVE");ws(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,len*2,true);
+  for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.round(clamp(buf[i]*g,-1,1)*32767),true);
+  return URL.createObjectURL(new Blob([ab],{type:"audio/wav"}));
 }
+function stopAll(){AU.pause()}
+function setMusicUI(){$("bMusic").textContent=musicOn?"🔊 Tắt nhạc":"🎵 Bật nhạc";$("snd").textContent=musicOn?"🔊":"🔇"}
 function buildLib(){const l=$("libList");l.innerHTML="";
   LIB.forEach((t,i)=>{const b=document.createElement("button");b.textContent=(i===curI&&musicOn?"▶ ":"")+t.n;if(i===curI&&musicOn)b.className="on";b.onclick=()=>{playTrack(i);buildLib()};l.appendChild(b)})}
 function playTrack(i){
-  stopAll();curI=i;musicOn=true;$("bMusic").textContent="🔊 Tắt nhạc";const t=LIB[i];
-  if(t.u){audioEl=new Audio(t.u);audioEl.loop=true;audioEl.volume=+$("vol").value;audioEl.play().catch(()=>{})}
-  else{initAC();ac.resume();loopSynth(t)}
+  curI=i;musicOn=true;setMusicUI();const t=LIB[i];
+  if(!t.u&&!t._u)t._u=renderWav(t);
+  AU.src=t.u||t._u;AU.loop=true;AU.volume=+$("vol").value;
+  const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{musicOn=false;setMusicUI();buildLib()});
 }
-function music(on){if(on)playTrack(curI);else{stopAll();musicOn=false;$("bMusic").textContent="🎵 Bật nhạc"}buildLib()}
+function music(on){if(on)playTrack(curI);else{stopAll();musicOn=false;setMusicUI()}buildLib()}
 $("bMusic").onclick=()=>music(!musicOn);
-$("vol").oninput=e=>{if(master)master.gain.value=+e.target.value;if(audioEl)audioEl.volume=+e.target.value};
+$("vol").oninput=e=>{AU.volume=+e.target.value};
+// mở khoá âm thanh ở lần chạm đầu tiên và tự phát lại khi quay lại trang
+const unlock=()=>{if(musicOn&&AU.paused)AU.play().catch(()=>{})};
+["touchstart","pointerdown","click"].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)unlock()});
 $("bLib").onclick=()=>{buildLib();$("lib").classList.add("on")};
 $("bAddMp3").onclick=()=>$("fMp3").click();
 $("fMp3").onchange=e=>{const f=e.target.files[0];if(!f)return;LIB.push({n:f.name.replace(/\.[^.]+$/,""),u:URL.createObjectURL(f)});playTrack(LIB.length-1);buildLib()};
@@ -585,7 +685,89 @@ $("bQR").onclick=()=>{
   try{new QRCode($("qrbox"),{text:url,width:220,height:220})}catch(e){$("qrbox").textContent="Không tạo được mã QR"}
   $("qr").classList.add("on");
 };
-$("go").onclick=()=>{$("start").style.display="none";started=true;t0=performance.now();music(true)};
+const tools=$("tools"),tb=$("tb");
+const setTools=on=>{tools.classList.toggle("on",on);tb.textContent=on?"✕":"🛠";tb.setAttribute("aria-expanded",on?"true":"false")};
+tb.onclick=e=>{e.stopPropagation();setTools(!tools.classList.contains("on"))};
+tools.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&["bPhoto","bLetter","bEdit","bLib","bQR","bReplay","bReset","bExport","bPin","bLock"].indexOf(b.id)>=0)setTools(false)});
+document.addEventListener("pointerdown",e=>{if(tools.classList.contains("on")&&!tools.contains(e.target)&&e.target!==tb)setTools(false)});
+// ===== cơ sở dữ liệu dùng chung (chỉ có khi mở bằng trang claude.ai) =====
+let dbDoc=null,dbOwner=false,assetsNS=null,saveT=0,lastEdit=0,photoRefs=null,remoteSig="";
+function becomeOwner(){OWNER=true;document.documentElement.classList.remove("viewer");$("wtext").setAttribute("contenteditable","true");$("cap").readOnly=false;$("cap").placeholder="Viết lời chúc lên ảnh...";$("bLock").style.display="none"}
+function getState(){return{name:curName,title:curTitle,wish:wishText,captions:items.map((_,i)=>capOf(i)),letters:letters,photos:photoRefs||[]}}
+function queueSave(){
+  if(!dbDoc||!dbOwner)return;lastEdit=Date.now();clearTimeout(saveT);
+  saveT=setTimeout(()=>{dbDoc.set(getState()).catch(e=>toast("Chưa lưu được dữ liệu: "+((e&&e.message)||"lỗi")))},700);
+}
+function applyRemote(d){
+  if(dbOwner&&Date.now()-lastEdit<2000)return;
+  if(typeof d.title==="string")curTitle=d.title;
+  if(typeof d.name==="string")curName=d.name;
+  if(typeof d.wish==="string"||d.wish===null)wishText=d.wish;
+  if(Array.isArray(d.captions))d.captions.forEach((c,i)=>{capsArr[i]=c});
+  if(Array.isArray(d.letters))letters=d.letters;
+  applyText();
+  const ph=Array.isArray(d.photos)?d.photos:[],sig=JSON.stringify(ph.map(x=>x.id));
+  if(ph.length&&sig!==remoteSig){remoteSig=sig;photoRefs=ph;loadUrls(ph.map(x=>x.url))}
+}
+async function uploadPhotos(list){
+  if(!dbDoc||!dbOwner||!assetsNS)return;
+  const refs=[];
+  for(let i=0;i<list.length;i++){
+    try{toast("Đang lưu ảnh "+(i+1)+"/"+list.length+" lên cơ sở dữ liệu...",0);
+      const blob=await (await fetch(list[i].src)).blob(),r=await assetsNS.upload(blob);
+      refs.push({id:r.id,url:r.url});list[i].src=r.url}catch(e){toast("Không lưu được ảnh "+(i+1)+": "+((e&&e.message)||"lỗi"),3500)}
+  }
+  if(refs.length){photoRefs=refs;remoteSig=JSON.stringify(refs.map(x=>x.id));queueSave();toast("Đã lưu "+refs.length+" ảnh ✓ mọi người sẽ thấy khi mở lại",3000)}
+}
+(async()=>{
+  try{
+    if(typeof claude==="undefined"||!claude.use)return;
+    const db=await claude.use("db");if(!db)return;
+    dbDoc=db.doc("site/main");dbOn=true;
+    try{const u=await claude.use("user");dbOwner=!!u&&(await u.canEdit())}catch(e){}
+    try{assetsNS=await claude.use("assets")}catch(e){}
+    if(dbOwner)becomeOwner();
+    dbDoc.onSnapshot(snap=>{if(snap.exists)applyRemote(snap.data())},e=>console.warn("db",e));
+  }catch(e){}
+})();
+
+// ===== mã mở: mở khoá, đặt mã, xuất cấu hình =====
+if(!CONFIG.viewerSound)$("snd").remove();else $("snd").onclick=()=>music(!musicOn);
+if(!LOCKED)$("bLock").style.display="none";
+let pinMode="unlock";
+function exportCfg(){
+  const full=wishText!==null,msg=full?wishText:CONFIG.message,caps=items.map((_,i)=>capOf(i));
+  return "  name:"+JSON.stringify(curName)+",\n  title:"+JSON.stringify(curTitle)+",\n  message:"+JSON.stringify(msg)+",\n  messageFull:"+(full||CONFIG.messageFull)+",\n  captions:"+JSON.stringify(caps)+",\n  letters:"+JSON.stringify(letters)+",";
+}
+function openPin(mode){
+  pinMode=mode;$("pinIn").value="";$("pinOut").value="";$("pinMsg").textContent="";
+  $("pinIn").style.display=mode==="export"?"none":"block";$("pinOut").style.display="none";
+  const T={unlock:["🔒 Nhập mã mở để chỉnh sửa","Mở khoá"],newpin:["🔑 Đặt mã mở mới (từ 4 ký tự, có thể chỉ gồm số)","Tạo mã"],export:["📤 Cấu hình hiện tại","Sao chép"]}[mode];
+  $("pinIn").placeholder=mode==="newpin"?"Mã mở mới":"Nhập mã mở";
+  $("pinH").textContent=T[0];$("pinOk").textContent=T[1];
+  if(mode==="export"){$("pinOut").value=exportCfg();$("pinOut").style.display="block";$("pinMsg").textContent="Dán đè lên các dòng cùng tên trong khối CONFIG rồi đưa trang lên mạng lại để mọi người thấy."}
+  $("pinModal").classList.add("on");if(mode!=="export")setTimeout(()=>$("pinIn").focus(),60);
+}
+$("lockBtn").onclick=()=>openPin("unlock");
+$("pinCancel").onclick=()=>$("pinModal").classList.remove("on");
+$("pinIn").onkeydown=e=>{if(e.key==="Enter")$("pinOk").click()};
+$("pinOk").onclick=()=>{
+  const msg=t=>{$("pinMsg").textContent=t};
+  if(pinMode==="unlock"){
+    if(sha256($("pinIn").value.trim())===CONFIG.ownerHash){try{localStorage.setItem("owner_ok",CONFIG.ownerHash)}catch(e){}location.reload()}else msg("Sai mã, thử lại nhé");
+  }else if(pinMode==="newpin"){
+    const v=$("pinIn").value.trim();if(v.length<4){msg("Mã cần từ 4 ký tự");return}
+    $("pinOut").style.display="block";$("pinOut").value='ownerHash:"'+sha256(v)+'",';
+    msg("Dán dòng này thay cho dòng ownerHash trong CONFIG rồi đưa trang lên mạng lại. Hoặc gửi mã cho trợ lý để gắn giúp.");
+  }else{
+    const t=$("pinOut");t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    try{if(navigator.clipboard)navigator.clipboard.writeText(t.value)}catch(e){}msg(ok?"Đã sao chép ✓":"Hãy nhấn giữ vùng chữ để sao chép");
+  }
+};
+$("bExport").onclick=()=>openPin("export");
+$("bPin").onclick=()=>openPin("newpin");
+$("bLock").onclick=()=>{try{localStorage.removeItem("owner_ok")}catch(e){}location.reload()};
+$("go").onclick=()=>{$("hint").classList.add("show");$("start").style.display="none";started=true;t0=performance.now();music(true)};
 </script>
 </body>
 </html>
